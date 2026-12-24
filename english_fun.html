@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>สนุกกับคำศัพท์และบทสนทนา</title>
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff8e7;--card:#fff;--ink:#2d2a4a;--soft:#6f6b8f;--main:#5b4be1;--ok:#1e9e5a;--no:#e0484d;--sun:#ffc93c;--line:#eae4f7}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Mali","Itim","Leelawadee UI","Sarabun",Tahoma,sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:14px}
+.wrap{max-width:880px;margin:0 auto}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+h1{font-size:clamp(22px,4.5vw,32px);color:var(--main)}
+h2{font-size:20px;margin-bottom:10px}
+button,select{font:inherit;color:inherit;border:0;border-radius:14px;background:var(--card);padding:10px 14px;box-shadow:0 3px 0 rgba(45,42,74,.15);cursor:pointer}
+button{touch-action:manipulation}
+button:active{transform:translateY(2px);box-shadow:none}
+button:focus-visible,select:focus-visible{outline:3px solid var(--sun)}
+button.on{background:var(--main);color:#fff}
+button.primary{background:var(--main);color:#fff;font-weight:bold;font-size:20px;padding:12px 24px}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.tools select{max-width:190px;font-size:15px}
+nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+nav button{font-weight:bold;font-size:clamp(14px,2.8vw,18px);padding:12px 4px}
+.cats{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.cats button{font-size:16px;padding:8px 12px}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:0 6px 20px rgba(45,42,74,.08)}
+.hidden{display:none!important}
+.center{text-align:center}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.word{border:2px solid var(--line);text-align:center;padding:10px 4px}
+.word .pic{font-size:46px;display:block}
+.word b{display:block;font-size:22px;color:var(--main)}
+.word small{color:var(--soft);font-size:15px}
+.word.sel{background:#fff1c2;border-color:var(--sun)}
+.big{font-size:clamp(70px,20vw,120px);text-align:center;line-height:1.25}
+.say{font-size:clamp(26px,6.5vw,42px);font-weight:bold;text-align:center;margin:6px 0}
+.say em{font-style:normal;color:var(--main);border-bottom:5px solid var(--sun)}
+.sub{color:var(--soft);text-align:center}
+.spot{border:3px dashed var(--line);border-radius:18px;padding:12px;margin-bottom:14px}
+.choices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.choices button{font-size:30px;font-weight:bold;border:3px solid var(--line);padding:14px}
+.choices.pics button{font-size:64px}
+.choices.list{grid-template-columns:1fr}
+.choices.list button{font-size:22px}
+.slots,.tiles{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:12px}
+.slots span{width:40px;height:50px;border-bottom:5px solid var(--sun);font-size:34px;font-weight:bold;text-align:center;color:var(--main)}
+.slots span.gap{border:0;width:16px}
+.tiles button{font-size:30px;font-weight:bold;width:54px;padding:8px 0;border:2px solid var(--line)}
+button.right{background:var(--ok)!important;color:#fff}
+button.wrong{background:var(--no)!important;color:#fff}
+.feedback{text-align:center;font-size:21px;font-weight:bold;min-height:34px;margin-top:10px}
+.good{color:var(--ok)}.bad{color:var(--no)}
+.stars{font-size:46px;text-align:center;color:var(--sun);letter-spacing:6px}
+.chat{display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:85%;padding:10px 14px;border-radius:18px;font-size:22px;background:#f1eefe;align-self:flex-start;text-align:left}
+.bubble.me{align-self:flex-end;background:#fff1c2}
+.turn{border:3px dashed var(--sun);border-radius:18px;padding:12px;margin-top:12px}
+.drop{min-height:62px;border-bottom:5px solid var(--sun);display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center;font-size:26px;font-weight:bold}
+.chips{display:flex;flex-wrap:wrap;gap:7px;justify-content:center;margin-top:8px}
+.chips button{border:2px solid var(--line);font-size:19px}
+.match{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.match button{min-height:86px;font-size:20px;font-weight:bold;border:3px solid var(--line)}
+.match button.pic{font-size:44px}
+.tips li{margin:0 0 10px 20px;line-height:1.6}
+.sheetHead{display:none}
+.ws{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ws div{border:2px solid var(--line);border-radius:12px;padding:8px;display:flex;gap:10px;align-items:center}
+.ws .pic{font-size:40px}
+.ws p{flex:1;font-size:19px;line-height:2}
+@media(max-width:520px){body{padding:8px}.card{padding:12px}.ws{grid-template-columns:1fr}}
+/* ---------- หน้าตาสำหรับเด็ก ---------- */
+body{background:linear-gradient(180deg,#dff3ff 0,#fff8e7 340px) fixed #fff8e7;font-size:18px;line-height:1.45}
+body[data-tab=talk]{--main:#6a4fe0;--tint:#efeaff}
+body[data-tab=ican]{--main:#c95a00;--tint:#fff0e0}
+body[data-tab=learn]{--main:#007c77;--tint:#dff6f4}
+body[data-tab=game]{--main:#c42f74;--tint:#ffe6f1}
+body[data-tab=sheet],body[data-tab=tips],body[data-tab=home]{--tint:#efeaff}
+button,select{min-height:48px;border-radius:18px;box-shadow:0 4px 0 rgba(45,42,74,.16)}
+button.primary{font-size:22px;min-height:58px;padding:12px 30px;border-radius:30px}
+header{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;margin-bottom:12px}
+header h1{flex:1;text-align:center;font-size:clamp(20px,5vw,30px)}
+header button{min-width:56px;font-size:24px;padding:4px 10px}
+body[data-tab=home] #home,body[data-tab=home] #speed{visibility:hidden}
+.card{border-radius:28px;border:3px solid #fff;box-shadow:0 8px 24px rgba(45,42,74,.1)}
+body[data-tab=home] main{background:none;border:0;box-shadow:none;padding:0}
+.hello{text-align:center;font-size:clamp(20px,5vw,26px);margin:4px 0 14px}
+.menu{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+.menu button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:170px;padding:16px 8px;border-radius:30px;color:#fff;box-shadow:0 7px 0 rgba(45,42,74,.2)}
+.menu span{font-size:64px;line-height:1.2}
+.menu b{font-size:clamp(20px,5vw,28px)}
+.menu small{font-size:15px}
+.grown{margin-top:22px;text-align:center}
+.grown .row button,.grown select{font-size:16px}
+.grown select{max-width:100%}
+.cats{flex-wrap:nowrap;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity}
+.cats:empty{display:none}
+.cats button{flex:none;scroll-snap-align:start;font-size:18px;padding:8px 16px}
+@media(min-width:700px){.cats{flex-wrap:wrap;justify-content:center;overflow:visible}}
+.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;background:var(--tint);border-radius:22px;padding:8px;margin:0 0 14px}
+.modes button{font-size:clamp(14px,3.6vw,18px);font-weight:bold;padding:8px 4px}
+.word{border:3px solid var(--tint);border-radius:22px}
+.word .pic{font-size:56px}
+.word b{font-size:25px}
+.spot{background:var(--tint);border-color:#fff}
+.bubble{background:var(--tint);border-radius:22px 22px 22px 6px}
+.bubble.me{border-radius:22px 22px 6px 22px}
+.turn{background:#fffdf4}
+.chips{gap:10px}
+.chips button{font-size:21px;padding:8px 18px}
+.turn .chips{flex-direction:column}
+.choices button{border-radius:24px;min-height:80px}
+.choices.list button{min-height:60px;text-align:left}
+.feedback:empty{min-height:0}
+@media(max-width:520px){.menu{gap:10px}.menu button{min-height:150px}.menu span{font-size:52px}}
+@page{size:A4 portrait;margin:10mm}
+@media print{
+  body{background:#fff;padding:0;color:#000}
+  header,.cats,.noprint{display:none!important}
+  body{background:#fff!important}
+  main.card{border:0;box-shadow:none}
+  .card{box-shadow:none;padding:0}
+  .sheetHead{display:block;text-align:center;margin-bottom:5mm;font-size:12pt}
+  .sheetHead b{display:block;font-size:17pt}
+  .ws{grid-template-columns:repeat(2,1fr);gap:4mm}
+  .ws div{border:1px solid #888;break-inside:avoid;height:36mm;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .ws p{font-size:13pt}
+}
+</style>
+</head>
+<body data-tab="home">
+<div class="wrap">
+<header>
+  <button id="home" aria-label="กลับหน้าแรก">🏠</button>
+  <h1 id="title"></h1>
+  <button id="speed" aria-label="ความเร็วเสียง">🐇</button>
+</header>
+<div class="cats" id="cats"></div>
+<main class="card" id="main"></main>
+</div>
+
+<script>
+/* ---------- คลังคำ: คำ|รูป|ไทย|ประโยค (เพิ่มคำได้ตามรูปแบบนี้) ---------- */
+const DATA = [
+['🏃 การกระทำ',`run|🏃|วิ่ง|I can run.
+swim|🏊|ว่ายน้ำ|I can swim.
+sing|🎤|ร้องเพลง|I can sing.
+dance|💃|เต้น|I can dance.
+draw|🎨|วาดรูป|I can draw.
+read|📖|อ่าน|I can read.
+write|✍️|เขียน|I can write.
+cook|🍳|ทำอาหาร|I can cook.
+climb|🧗|ปีน|I can climb.
+clap|👏|ตบมือ|I can clap.
+sleep|😴|นอนหลับ|I can sleep.
+ride a bike|🚴|ขี่จักรยาน|I can ride a bike.`],
+['🐶 สัตว์',`dog|🐶|หมา|I have a dog.
+cat|🐱|แมว|I like cats.
+bird|🐦|นก|I can see a bird.
+fish|🐟|ปลา|I have a fish.
+rabbit|🐰|กระต่าย|This is a rabbit.
+elephant|🐘|ช้าง|The elephant is big.
+lion|🦁|สิงโต|I see a lion.
+monkey|🐵|ลิง|I like monkeys.
+giraffe|🦒|ยีราฟ|The giraffe is tall.
+duck|🦆|เป็ด|This is a duck.`],
+['🍚 อาหาร',`rice|🍚|ข้าว|I eat rice.
+bread|🍞|ขนมปัง|I like bread.
+egg|🥚|ไข่|I want an egg.
+chicken|🍗|ไก่|I like chicken.
+soup|🍲|ซุป|The soup is hot.
+cake|🍰|เค้ก|May I have some cake?
+cookie|🍪|คุกกี้|I want a cookie.
+ice cream|🍦|ไอศกรีม|I like ice cream.
+milk|🥛|นม|I drink milk.
+water|💧|น้ำ|I need some water.`],
+['🍎 ผลไม้',`apple|🍎|แอปเปิล|I have an apple.
+banana|🍌|กล้วย|I like bananas.
+orange|🍊|ส้ม|I want an orange.
+mango|🥭|มะม่วง|This is a mango.
+grapes|🍇|องุ่น|I like grapes.
+watermelon|🍉|แตงโม|I eat watermelon.
+pineapple|🍍|สับปะรด|This is a pineapple.
+strawberry|🍓|สตรอว์เบอร์รี|May I have a strawberry?`],
+['🎨 สี',`red|🔴|สีแดง|The apple is red.
+blue|🔵|สีน้ำเงิน|I like blue.
+green|🟢|สีเขียว|The frog is green.
+yellow|🟡|สีเหลือง|The banana is yellow.
+purple|🟣|สีม่วง|My favorite color is purple.
+black|⚫|สีดำ|My hair is black.
+white|⚪|สีขาว|The milk is white.
+brown|🟤|สีน้ำตาล|The dog is brown.`],
+['👨‍👩‍👧 ครอบครัว',`mother|👩|แม่|This is my mother.
+father|👨|พ่อ|This is my father.
+sister|👧|พี่สาว น้องสาว|I have a sister.
+brother|👦|พี่ชาย น้องชาย|I have a brother.
+grandma|👵|ย่า ยาย|I love my grandma.
+grandpa|👴|ปู่ ตา|I love my grandpa.
+baby|👶|ทารก|The baby is small.
+friend|🧒|เพื่อน|I play with my friend.`],
+['👃 ร่างกาย',`head|🙂|ศีรษะ|This is my head.
+eye|👁️|ตา|I have two eyes.
+ear|👂|หู|I have two ears.
+nose|👃|จมูก|This is my nose.
+mouth|👄|ปาก|Open your mouth.
+hand|✋|มือ|I wash my hands.
+foot|🦶|เท้า|This is my foot.
+teeth|🦷|ฟัน|I brush my teeth.
+hair|💇|ผม|I have long hair.`],
+['✏️ โรงเรียน',`book|📕|หนังสือ|This is my book.
+pencil|✏️|ดินสอ|I need a pencil.
+ruler|📏|ไม้บรรทัด|I have a ruler.
+bag|🎒|กระเป๋า|This is my bag.
+scissors|✂️|กรรไกร|May I use the scissors?
+crayon|🖍️|สีเทียน|I have a crayon.
+teacher|🧑‍🏫|ครู|My teacher is kind.
+school|🏫|โรงเรียน|I go to school.`],
+['🏠 บ้าน',`house|🏠|บ้าน|This is my house.
+door|🚪|ประตู|Open the door, please.
+window|🪟|หน้าต่าง|Close the window, please.
+bed|🛏️|เตียง|I go to bed.
+chair|🪑|เก้าอี้|I sit on a chair.
+sofa|🛋️|โซฟา|The sofa is soft.
+television|📺|โทรทัศน์|I watch television.
+broom|🧹|ไม้กวาด|I need a broom.`],
+['👕 เสื้อผ้า',`shirt|👕|เสื้อ|I wear a shirt.
+dress|👗|ชุดกระโปรง|I like my dress.
+pants|👖|กางเกง|These are my pants.
+shoes|👟|รองเท้า|These are my shoes.
+socks|🧦|ถุงเท้า|I need my socks.
+hat|🧢|หมวก|I have a hat.
+jacket|🧥|เสื้อแจ็กเกต|I want my jacket.
+glasses|👓|แว่นตา|I wear glasses.`],
+['🌦️ อากาศ',`sunny|☀️|แดดออก|It is sunny today.
+rainy|🌧️|ฝนตก|It is rainy today.
+cloudy|☁️|มีเมฆ|It is cloudy today.
+windy|🌬️|ลมแรง|It is windy today.
+hot|🥵|ร้อน|I am hot.
+cold|🥶|หนาว|I am cold.
+rainbow|🌈|รุ้ง|I see a rainbow.
+moon|🌙|ดวงจันทร์|I see the moon.
+star|⭐|ดาว|I like the stars.`],
+['👮 อาชีพ',`doctor|🧑‍⚕️|หมอ|I want to be a doctor.
+police officer|👮|ตำรวจ|He is a police officer.
+firefighter|🧑‍🚒|นักดับเพลิง|She is a firefighter.
+pilot|🧑‍✈️|นักบิน|I want to be a pilot.
+chef|🧑‍🍳|พ่อครัว แม่ครัว|My dad is a chef.
+farmer|🧑‍🌾|ชาวนา ชาวไร่|He is a farmer.
+singer|🧑‍🎤|นักร้อง|She is a singer.
+artist|🧑‍🎨|ศิลปิน|I want to be an artist.`]
+].map(([name, list]) => ({name, words: list.split('\n').map(l => { const [w, e, th, s] = l.split('|'); return {w, e, th, s}; })}));
+
+/* ---------- ถาม-ตอบ: คำถาม|คำตอบที่ถูก|ตัวลวง|ตัวลวง (แนวจากไฟล์ 100 Basic English Conversation Quiz) ---------- */
+const TALK = [
+['🙋 เกี่ยวกับฉัน',`What is your name?|My name is Anna.|I am happy now.|I live here.
+How old are you?|I am eight years old.|I live in a house.|My brother is tall.
+Where do you live?|I live in Phuket.|I like the beach.|I am playing.
+What is your favorite color?|My favorite color is green.|I have crayons.|Green is bright.
+Do you have any pets?|Yes, I have one dog.|My pets are small.|I like animals.
+What grade are you in?|I am in grade three.|I like my school.|The grade is high.`],
+['👋 ทักทาย',`How are you today?|I'm fine, thank you.|I am seven.|I go to the park.
+What do you say when you meet someone new?|Nice to meet you.|See you later.|Good luck.
+What do you say when you need help?|Can you help me, please?|What is this?|I am here.
+What day is it today?|It is Friday.|Today is fun.|It is hot.
+How is the weather today?|It is cloudy and warm.|I have a jacket.|I like music.
+Can you speak English?|Yes, I can speak a little.|I am a student.|English is a book.`],
+['🍝 อาหาร',`What is your favorite food?|My favorite food is spaghetti.|The food is hot.|I can see a plate.
+Do you like fruit?|Yes, I like bananas.|Fruit is healthy.|I eat at home.
+Do you want more rice?|No, thank you. I'm full.|The rice is white.|I can see rice.
+Can you pass the water, please?|Here you go.|Water is clear.|I am thirsty.
+What time do you eat lunch?|I eat lunch at noon.|I eat fast.|Lunch is good.
+Can you set the table?|Yes, I can.|The table is clean.|I like tables.`],
+['⏰ กิจวัตร',`What time do you wake up?|I wake up at six o'clock.|I am sleeping.|The sun is up.
+How do you go to school?|I go to school by car.|I go to a big school.|I like school.
+What do you do after school?|I play with my toys.|I wake up again.|I go to the bank.
+Where do you keep your books?|In my bag.|At seven o'clock.|Yes, I do.
+What time do you go to bed?|I go to bed at nine.|I like my bed.|I sleep well.
+Can you tie your shoes?|Yes, I can tie them.|My shoes are new.|I wear shoes.`],
+['🚀 ความฝัน',`What do you want to be?|I want to be a pilot.|I am growing now.|I like big planes.
+What is your favorite toy?|My favorite toy is a robot.|I have many toys.|The robot is small.
+Are you good at drawing?|Yes, I can draw animals.|I like art.|The paper is white.
+Can you tell me a story?|I can tell you about a little bear.|The story is long.|I like stories.
+What do you want to visit?|I want to visit Japan.|I want to go far.|I like to travel.`],
+['🙏 มารยาท',`Thank you.|You're welcome.|You are good.|I like you.
+May I have a cookie?|Yes, you may.|The cookie is sweet.|I don't like it.
+What do you say when you make a mistake?|I am sorry.|Good morning.|Me too.
+What do you say when you don't understand?|Can you say that again?|I am listening.|I can't talk.
+What should you do before crossing the street?|Look left and right.|Run fast.|Sing a song.`]
+].map(([name, list]) => ({name, qs: list.split('\n').map(l => l.split('|'))}));
+
+/* ---------- บทสนทนาสวมบทบาท: [คู่สนทนาพูด, ตัวเลือกที่เด็กตอบได้...] ---------- */
+const SCENES = [
+['👋 เจอเพื่อนใหม่','หนูเจอเพื่อนใหม่ที่สนามเด็กเล่น',`Hello! How are you?|I'm fine, thank you.|I'm great!|I'm a little tired.
+What's your name?|My name is Ben.|My name is Mia.|I'm Leo.
+How old are you?|I am seven years old.|I am eight years old.|I am nine years old.
+Can you play football?|Yes, I can.|No, I can't. But I can run.
+Let's play together!|Okay! Let's go!|Sorry, I can't today.
+Goodbye!|Goodbye! See you later.|Bye! Nice to meet you.`],
+['💪 Can you…?','คุยกันว่าทำอะไรได้บ้าง',`Can you swim?|Yes, I can swim.|No, I can't swim.
+Can you ride a bike?|Yes, I can ride a bike.|No, I can't. But I can run.
+Can you draw a cat?|Yes, I can draw a cat.|No, I can't. But I can draw a house.
+Can you sing?|Yes, I can sing.|No, I can't sing. But I can dance.
+What can you do?|I can jump.|I can read.|I can cook.
+Wow! Can you show me?|Sure! Look, I can do it.|Okay, watch me!`],
+['🍔 สั่งอาหาร','หนูอยู่ที่ร้านอาหาร',`Hello! Can I help you?|Yes, please.|Can I see the menu, please?
+What would you like to eat?|I would like fried rice, please.|I would like spaghetti, please.|I would like chicken soup, please.
+What would you like to drink?|I would like water, please.|Can I have apple juice, please?|Milk, please.
+Do you want ice cream?|Yes, please!|No, thank you. I'm full.
+Here you go.|Thank you.|Thank you very much.
+Enjoy your meal!|I can eat it all!|It looks yummy!`],
+['🏫 ที่โรงเรียน','หนูคุยกับคุณครู',`Good morning!|Good morning, teacher.|Good morning! How are you?
+Do you have your book?|Yes, I do.|No, I forgot it. I'm sorry.
+Can you read this word?|Yes, I can.|Can you say that again, please?
+Can you write your name?|Yes, I can write my name.|I can try.
+Are you ready to start?|Yes, I am ready.|Wait a minute, please.
+Great job today!|Thank you, teacher.|See you tomorrow!`],
+['🏠 ที่บ้าน','หนูคุยกับแม่',`Time to wake up!|Good morning, Mom.|Five more minutes, please.
+Can you make your bed?|Yes, I can make my bed.|Can you help me, please?
+Did you brush your teeth?|Yes, I did.|Not yet. I will do it now.
+What do you want for breakfast?|I want bread and milk.|I want rice and eggs.
+Can you help me clean?|Yes, I can use a broom.|I can clean my room.
+I love you.|I love you too, Mom!|You are the best!`],
+['🐘 ไปสวนสัตว์','หนูไปเที่ยวสวนสัตว์กับพ่อ',`Look! What can you see?|I can see an elephant.|I can see a monkey.|I can see a giraffe.
+Is it big or small?|It is big.|It is small.
+What color is it?|It is brown.|It is gray.|It is yellow.
+Can a monkey climb?|Yes, it can.|Yes! I can climb too.
+Which animal do you like?|I like the lion.|I like the rabbit.|I like the duck.
+Are you having fun?|Yes, I am!|Yes, I love the zoo.`]
+].map(([name, tip, list]) => ({name, tip, lines: list.split('\n').map(l => l.split('|'))}));
+
+/* ตอบเรื่องของตัวเอง (ลำดับตรงกับหมวดใน TALK): [คำถาม, กรอบประโยค, ตัวเลือก] */
+const MINE = [
+[['What is your name?','My name is _.','Anna,Ben,Mia,Leo'],['How old are you?','I am _ years old.','six,seven,eight,nine,ten'],['What is your favorite color?','My favorite color is _.','red,blue,pink,green,yellow'],['Do you have any pets?','I have _.','a dog,a cat,a fish,no pets']],
+[['How are you today?','I am _.','fine,happy,tired,hungry,sleepy'],['What day is it today?','It is _.','Monday,Tuesday,Wednesday,Thursday,Friday,Saturday,Sunday'],['How is the weather today?','It is _ today.','sunny,rainy,cloudy,hot,cold'],['What can you say in English?','I can say _.','hello,thank you,sorry,goodbye']],
+[['What is your favorite food?','My favorite food is _.','fried rice,spaghetti,pizza,chicken'],['What fruit do you like?','I like _.','bananas,apples,mangoes,grapes'],['What can you drink?','I can drink _.','milk,water,orange juice'],['What can you cook?','I can cook _.','eggs,rice,soup,noodles']],
+[['What time do you wake up?','I wake up at _.',"five o'clock,six o'clock,seven o'clock"],['How do you go to school?','I go to school by _.','car,bus,bike,motorbike'],['What do you do after school?','After school, I can _.','play,read,draw,watch television'],['What time do you go to bed?','I go to bed at _.',"eight o'clock,nine o'clock,ten o'clock"]],
+[['What do you want to be?','I want to be _.','a doctor,a pilot,a chef,a teacher,a singer'],['What is your favorite toy?','My favorite toy is _.','a robot,a doll,a ball,a car'],['What can you do well?','I can _ well.','draw,swim,sing,dance,run'],['Where do you want to go?','I want to go to _.','Japan,the zoo,the beach,the mountains']],
+[['How can you be polite?','I can say _.','please,thank you,sorry,excuse me'],['How can you help at home?','I can _.','wash the dishes,make my bed,use a broom,set the table'],['Who can you help?','I can help my _.','mother,father,grandma,friend,teacher']]
+];
+
+/* ---------- เครื่องมือ ---------- */
+const $ = id => document.getElementById(id);
+const rand = n => Math.floor(Math.random() * n);
+const shuffle = a => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = rand(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const praise = () => ['Great job! 🎉','Excellent! 🌟','Well done! 👏','You can do it! 💪'][rand(4)];
+
+/* ---------- เสียงอ่าน ---------- */
+let voices = [], voice = null, slow = false;
+function loadVoices() {
+  if (!window.speechSynthesis) return;
+  const score = v => (/natural/i.test(v.name) ? 8 : 0) + (/google/i.test(v.name) ? 4 : 0) + (/en.US/i.test(v.lang) ? 2 : 0) + (/aria|jenny|samantha|zira/i.test(v.name) ? 1 : 0);
+  voices = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)).sort((a, b) => score(b) - score(a));
+  const keep = voice && voices.find(v => v.name === voice.name);
+  voice = keep || voices[0] || null;
+  fillVoices();
+}
+function fillVoices() {
+  if (!$('voice')) return;
+  $('voice').innerHTML = voices.length ? voices.map((v, i) => `<option value="${i}">🔊 ${v.name.replace(/Microsoft |Online |\(Natural\)/g, '')}</option>`).join('') : '<option>ไม่พบเสียงอังกฤษ</option>';
+  $('voice').value = Math.max(0, voices.indexOf(voice));
+}
+if (window.speechSynthesis) speechSynthesis.onvoiceschanged = loadVoices;
+loadVoices();
+function speak(text) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = voice ? voice.lang : 'en-US';
+  if (voice) u.voice = voice;
+  u.rate = slow ? .6 : .9;
+  speechSynthesis.speak(u);
+}
+$('speed').onclick = () => { slow = !slow; $('speed').textContent = slow ? '🐢' : '🐇'; speak(slow ? 'Slow.' : 'Fast.'); };
+
+/* ---------- ฝึกพูดด้วยไมค์ ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null;
+const clean = s => s.toLowerCase().replace(/[’']/g, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+function micButtons(box, target, onPass) {
+  const out = box.querySelector('.feedback');
+  const row = box.querySelector('.mic');
+  const show = (ok, msg) => { out.className = 'feedback ' + (ok ? 'good' : 'bad'); out.textContent = msg; };
+  const self = document.createElement('button');
+  self.textContent = '🙋 หนูพูดแล้ว';
+  self.onclick = () => { show(true, praise()); onPass && onPass(); };
+  if (SR) {
+    const b = document.createElement('button');
+    b.textContent = '🎤 พูดให้ฟัง';
+    b.onclick = () => {
+      if (rec) rec.abort();
+      if (window.speechSynthesis) speechSynthesis.cancel();
+      const r = rec = new SR();
+      r.lang = 'en-US'; r.maxAlternatives = 5;
+      r.onresult = e => {
+        const heard = [...e.results[0]].map(a => clean(a.transcript));
+        const want = clean(target).split(' ');
+        const best = Math.max(...heard.map(h => { const got = h.split(' '); return want.filter(w => got.includes(w)).length / want.length; }));
+        if (best >= .7) { show(true, praise()); onPass && onPass(); }
+        else show(false, `ได้ยินว่า “${heard[0]}” ลองฟังแล้วพูดอีกครั้งนะ 😊`);
+      };
+      r.onerror = () => show(false, 'ไมค์ยังใช้ไม่ได้ กด "หนูพูดแล้ว" แทนได้นะ');
+      show(true, '👂 กำลังฟัง… พูดได้เลย');
+      r.start();
+    };
+    row.appendChild(b);
+  }
+  row.appendChild(self);
+  recordButton(row, out);
+}
+let recorder = null;
+function recordButton(row, out) {
+  if (!navigator.mediaDevices || !window.MediaRecorder) return;
+  const b = document.createElement('button');
+  b.textContent = '⏺️ อัดเสียงหนู';
+  b.onclick = async () => {
+    if (recorder && recorder.state === 'recording') { recorder.stop(); return; }
+    try {
+      if (rec) rec.abort();
+      const stream = await navigator.mediaDevices.getUserMedia({audio:true});
+      const parts = [], r = recorder = new MediaRecorder(stream);
+      const stop = setTimeout(() => r.state === 'recording' && r.stop(), 8000);
+      r.ondataavailable = e => parts.push(e.data);
+      r.onstop = () => {
+        clearTimeout(stop); stream.getTracks().forEach(t => t.stop());
+        b.textContent = '⏺️ อัดใหม่';
+        if (!b.isConnected) return;
+        const url = URL.createObjectURL(new Blob(parts, {type: r.mimeType}));
+        let play = row.querySelector('.play');
+        if (!play) { play = document.createElement('button'); play.className = 'play'; play.textContent = '▶️ ฟังเสียงหนู'; row.appendChild(play); }
+        play.onclick = () => new Audio(url).play();
+      };
+      r.start(); b.textContent = '⏹️ หยุดอัด';
+    } catch (e) { out.className = 'feedback bad'; out.textContent = 'ยังใช้ไมค์ไม่ได้ กรุณากดอนุญาตไมโครโฟน'; }
+  };
+  row.appendChild(b);
+}
+
+/* ---------- ความจำแบบเว้นระยะ (Leitner): ตอบถูกแล้วนานขึ้นค่อยกลับมา, ตอบผิดกลับมาเร็ว ---------- */
+const DAY = 864e5, GAPS = [0, 1, 3, 7, 14];
+let memory = {};
+try { memory = JSON.parse(localStorage.getItem('eng-memory')) || {}; } catch (e) {}
+function remember(word, ok) {
+  const m = memory[word] || {box: 0};
+  m.box = ok ? Math.min(m.box + 1, 4) : 0;
+  m.due = Date.now() + GAPS[m.box] * DAY;
+  memory[word] = m;
+  try { localStorage.setItem('eng-memory', JSON.stringify(memory)); } catch (e) {}
+}
+const allWords = () => DATA.flatMap(c => c.words);
+const dueWords = () => shuffle(allWords().filter(x => memory[x.w] && memory[x.w].due <= Date.now())).slice(0, 10);
+
+/* ---------- หน้าจอ ---------- */
+let pat = 0, tab = 'home', talkMode = 'role', scene = 0, icanMode = 'steps', cat = 0, talkCat = 0, mode = 'listen', G = null, timer;
+const main = $('main');
+const words = () => cat === -1 ? dueWords() : DATA[cat].words;
+
+function drawCats() {
+  const list = tab === 'talk' ? (talkMode === 'role' ? SCENES : TALK) : tab === 'ican' ? PATTERNS.map(P => ({name: `${P.head} …`})) : tab === 'tips' || tab === 'home' ? [] : DATA;
+  const cur = tab === 'talk' ? (talkMode === 'role' ? scene : talkCat) : tab === 'ican' ? pat : cat;
+  $('cats').innerHTML = '';
+  const add = (label, i) => {
+    const b = document.createElement('button');
+    b.textContent = label; b.className = i === cur ? 'on' : '';
+    b.onclick = () => { if (tab === 'ican') pat = i; else if (tab !== 'talk') cat = i; else if (talkMode === 'role') scene = i; else talkCat = i; render(); };
+    $('cats').appendChild(b);
+  };
+  list.forEach((c, i) => add(c.name, i));
+  if (tab === 'game') add('🔁 ทบทวน', -1);
+}
+function render() {
+  clearTimeout(timer); G = null;
+  if (rec) rec.abort();
+  if (recorder && recorder.state === 'recording') recorder.stop();
+  if (cat === -1 && tab !== 'game') cat = 0;
+  document.body.dataset.tab = tab;
+  $('title').textContent = TITLES[tab];
+  drawCats();
+  ({home, learn, game, ican, talk, sheet, tips})[tab]();
+}
+
+/* 1 ฟังและพูดตาม */
+function learn() {
+  main.innerHTML = `<div class="spot" id="spot"></div><div class="grid" id="grid"></div>`;
+  const spot = $('spot');
+  const show = (x, btn, play) => {
+    spot.innerHTML = `<div class="big">${x.e}</div><div class="say"><em>${x.w}</em></div><div class="sub">${x.th}</div><div class="say">${x.s}</div>
+      <div class="row mic"><button data-s="w">🔊 ฟังคำ</button><button data-s="s">🔊 ฟังประโยค</button></div><div class="sub">ฟัง → พูดตาม → ทำท่าประกอบ</div><div class="feedback"></div>`;
+    spot.querySelector('[data-s=w]').onclick = () => speak(x.w);
+    spot.querySelector('[data-s=s]').onclick = () => speak(x.s);
+    micButtons(spot, x.s);
+    [...$('grid').children].forEach(b => b.classList.toggle('sel', b === btn));
+    if (play) speak(`${x.w}. ${x.s}`);
+  };
+  words().forEach((x, i) => {
+    const b = document.createElement('button');
+    b.className = 'word';
+    b.innerHTML = `<span class="pic">${x.e}</span><b>${x.w}</b><small>${x.th}</small>`;
+    b.onclick = () => { show(x, b, true); spot.scrollIntoView({behavior:'smooth', block:'nearest'}); };
+    $('grid').appendChild(b);
+    if (!i) show(x, b, false);
+  });
+}
+
+/* 2 เกม */
+function game() {
+  const list = words();
+  if (!list.length) { main.innerHTML = '<p class="center">🎉 ยังไม่มีคำที่ถึงเวลาทบทวน เลือกหมวดอื่นเล่นได้เลย</p>'; return; }
+  main.innerHTML = `<div class="modes" id="modes">
+    <button data-m="listen">👂 ฟังแล้วเลือกรูป</button><button data-m="read">👀 ดูรูปเลือกคำ</button><button data-m="match">🧩 จับคู่</button><button data-m="spell">🔤 สะกดคำ</button><button data-m="order">🚂 เรียงประโยค</button><button data-m="simon">🤸 ทำท่าตามสั่ง</button></div><div id="stage"></div>`;
+  [...$('modes').children].forEach(b => {
+    b.classList.toggle('on', b.dataset.m === mode);
+    b.onclick = () => { mode = b.dataset.m; render(); };
+  });
+  G = {queue: shuffle(list).slice(0, 8), n: 0, first: 0, missed: new Set()};
+  G.total = G.queue.length;
+  if (mode === 'match') return match(list);
+  if (mode === 'simon') return simon();
+  nextQ();
+}
+function nextQ() {
+  const stage = $('stage');
+  if (!G.queue.length) {
+    const stars = Math.max(1, Math.round(G.first / G.total * 3));
+    stage.innerHTML = `<div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><h2 class="center">ตอบถูกตั้งแต่ครั้งแรก ${G.first} / ${G.total}</h2><div class="row"><button class="primary">🔁 เล่นอีกครั้ง</button></div>`;
+    stage.querySelector('button').onclick = render;
+    speak('Well done!');
+    return;
+  }
+  const x = G.queue[0];
+  const head = `<p class="sub">ได้แล้ว ${G.n} / ${G.total} คำ</p>`;
+  if (mode === 'spell') return spell(x, head);
+  if (mode === 'order') return order(x, head);
+  const others = shuffle(allWords().filter(o => o.w !== x.w && o.e !== x.e && (cat === -1 || DATA[cat].words.includes(o)))).slice(0, 3);
+  stage.innerHTML = head + (mode === 'listen'
+    ? `<div class="row"><button class="primary" id="again">🔊 ฟังอีกครั้ง</button></div>`
+    : `<div class="big">${x.e}</div>`) + `<div class="choices ${mode === 'listen' ? 'pics' : ''}"></div><div class="feedback" aria-live="polite"></div>`;
+  if (mode === 'listen') { $('again').onclick = () => speak(x.w); speak(x.w); }
+  const box = stage.querySelector('.choices');
+  let tried = false, done = false;
+  shuffle([x, ...others]).forEach(o => {
+    const b = document.createElement('button');
+    b.textContent = mode === 'listen' ? o.e : o.w;
+    b.setAttribute('aria-label', o.w);
+    b.onclick = () => {
+      if (done) return;
+      const fb = stage.querySelector('.feedback');
+      if (o === x) {
+        done = true; b.classList.add('right');
+        fb.className = 'feedback good'; fb.textContent = `${praise()}  ${x.w} = ${x.th}`;
+        pass(x, !tried);
+      } else {
+        tried = true; b.classList.add('wrong');
+        fb.className = 'feedback bad'; fb.textContent = 'ลองอีกครั้งนะ 😊';
+        speak(x.w);
+      }
+    };
+    box.appendChild(b);
+  });
+}
+function pass(x, firstTry) {
+  G.queue.shift();
+  const retry = G.missed.has(x.w);
+  if (firstTry) { G.n++; if (!retry) { G.first++; remember(x.w, true); } }
+  else { G.missed.add(x.w); remember(x.w, false); G.queue.splice(2, 0, x); }  // คำที่ผิดวนกลับมาอีก
+  speak(x.s);
+  timer = setTimeout(nextQ, 2200);
+}
+function spell(x, head) {
+  const stage = $('stage');
+  const letters = x.w.replace(/ /g, '');
+  stage.innerHTML = head + `<div class="big">${x.e}</div><p class="sub">${x.th}</p><div class="row"><button id="again">🔊 ฟังคำ</button></div>
+    <div class="slots">${[...x.w].map(c => c === ' ' ? '<span class="gap"></span>' : '<span></span>').join('')}</div><div class="tiles"></div><div class="feedback" aria-live="polite"></div>`;
+  $('again').onclick = () => speak(x.w);
+  speak(x.w);
+  const slots = [...stage.querySelectorAll('.slots span:not(.gap)')];
+  let i = 0, errors = 0;
+  shuffle([...letters]).forEach(c => {
+    const b = document.createElement('button');
+    b.textContent = c;
+    b.onclick = () => {
+      if (c !== letters[i]) {
+        errors++; b.classList.add('wrong');
+        setTimeout(() => b.classList.remove('wrong'), 400);
+        if (errors >= 2) slots[i].textContent = '';
+        const fb = stage.querySelector('.feedback');
+        fb.className = 'feedback bad';
+        fb.textContent = errors >= 2 ? `ตัวต่อไปคือ “${letters[i]}”` : 'ลองตัวอื่นนะ';
+        return;
+      }
+      slots[i++].textContent = c;
+      b.style.visibility = 'hidden';
+      stage.querySelector('.feedback').textContent = '';
+      if (i === letters.length) {
+        const fb = stage.querySelector('.feedback');
+        fb.className = 'feedback good'; fb.textContent = praise();
+        pass(x, errors < 2);
+      }
+    };
+    stage.querySelector('.tiles').appendChild(b);
+  });
+}
+
+function match(list) {
+  const stage = $('stage'), set = shuffle(list).slice(0, 6);
+  stage.innerHTML = `<p class="sub">แตะรูปกับคำที่เป็นคู่กัน แล้วพูดประโยคที่ได้ยิน</p><div class="match"></div><div class="say" id="said"></div>`;
+  let first = null, left = set.length;
+  shuffle(set.flatMap(x => [{x, pic:true}, {x, pic:false}])).forEach(card => {
+    const b = document.createElement('button');
+    b.textContent = card.pic ? card.x.e : card.x.w;
+    b.className = card.pic ? 'pic' : '';
+    b.onclick = () => {
+      if (b.classList.contains('right') || (first && first.b === b)) return;
+      if (!card.pic) speak(card.x.w);
+      if (!first) { first = {b, card}; b.classList.add('on'); return; }
+      const a = first; first = null; a.b.classList.remove('on');
+      if (a.card.x === card.x && a.card.pic !== card.pic) {
+        a.b.classList.add('right'); b.classList.add('right');
+        $('said').textContent = card.x.s; speak(card.x.s); remember(card.x.w, true);
+        if (!--left) $('said').insertAdjacentHTML('afterend', '<div class="stars">★★★</div>');
+      } else {
+        a.b.classList.add('wrong'); b.classList.add('wrong');
+        setTimeout(() => { a.b.classList.remove('wrong'); b.classList.remove('wrong'); }, 500);
+      }
+    };
+    stage.querySelector('.match').appendChild(b);
+  });
+}
+function order(x, head) {
+  const stage = $('stage'), parts = x.s.split(' ');
+  stage.innerHTML = head + `<div class="big">${x.e}</div><div class="row"><button id="again">🔊 ฟังประโยค</button></div><div class="drop"></div><div class="chips"></div><div class="feedback" aria-live="polite"></div>`;
+  $('again').onclick = () => speak(x.s);
+  speak(x.s);
+  let i = 0, errors = 0;
+  shuffle(parts).forEach(w => {
+    const b = document.createElement('button');
+    b.textContent = w;
+    b.onclick = () => {
+      if (w !== parts[i]) { errors++; b.classList.add('wrong'); setTimeout(() => b.classList.remove('wrong'), 400); return; }
+      i++; b.remove(); stage.querySelector('.drop').append(w);
+      if (i === parts.length) {
+        const fb = stage.querySelector('.feedback'); fb.className = 'feedback good'; fb.textContent = praise();
+        pass(x, errors < 2);
+      }
+    };
+    stage.querySelector('.chips').appendChild(b);
+  });
+}
+/* TPR: ฟังคำสั่งแล้วทำท่าจริง ไม่ต้องกดเลือก */
+function simon() {
+  const stage = $('stage'), list = shuffle(DATA[0].words);
+  let i = 0;
+  stage.innerHTML = `<p class="sub">ฟังคำสั่ง แล้วลุกขึ้นทำท่า พร้อมพูด “I can …” (ผู้ใหญ่เป็นคนดู)</p><div class="say" id="cmd">กดปุ่มเพื่อเริ่ม</div><div class="big" id="pic">🤸</div><div class="row"><button class="primary" id="go">▶️ คำสั่งต่อไป</button><button id="rep">🔊 ฟังอีกครั้ง</button><button id="show">👀 ดูคำใบ้</button></div>`;
+  let text = '';
+  $('go').onclick = () => {
+    const x = list[i++ % list.length];
+    text = `Simon says, show me: ${x.w}!`;
+    $('cmd').textContent = '👂 ฟังให้ดี…'; $('pic').textContent = '❓'; $('pic').dataset.e = x.e; $('cmd').dataset.t = x.s;
+    speak(text);
+  };
+  $('rep').onclick = () => text && speak(text);
+  $('show').onclick = () => { if (text) { $('pic').textContent = $('pic').dataset.e; $('cmd').textContent = $('cmd').dataset.t; } };
+}
+
+/* ---------- ประโยคที่ใช้บ่อย: ข้อความ|รูป ---------- */
+const list2 = t => t.split(',').map(x => { const [text, e] = x.split('|'); return {text, e}; });
+const yours = t => t.replace(/\bmy\b/g, 'your');
+const PATTERNS = [
+{head:'I can', neg:"I can't", th:'ฉันทำได้', join:true, ask:p => `Can you ${yours(p)}?`, yes:'Yes, I can.', no:"No, I can't.",
+ items:list2('run|🏃,swim|🏊,sing|🎤,dance|💃,draw|🎨,read|📖,cook|🍳,ride a bike|🚴,clap|👏,touch my nose|👃,help my mother|👩,make my bed|🛏️')},
+{head:'I like', neg:"I don't like", th:'ฉันชอบ', join:true, ask:p => `Do you like ${yours(p)}?`, yes:'Yes, I do.', no:"No, I don't.",
+ items:list2('bananas|🍌,ice cream|🍦,cats|🐱,dogs|🐶,milk|🥛,pizza|🍕,football|⚽,music|🎵,to draw|🎨,to swim|🏊,my school|🏫,rainbows|🌈')},
+{head:'I have', neg:"I don't have", th:'ฉันมี', join:true, ask:p => `Do you have ${yours(p)}?`, yes:'Yes, I do.', no:"No, I don't.",
+ items:list2('a dog|🐶,a cat|🐱,a book|📕,a bag|🎒,a ball|⚽,a bike|🚲,a robot|🤖,a pencil|✏️,a sister|👧,a brother|👦,two eyes|👀,long hair|💇')},
+{head:'I want', neg:"I don't want", th:'ฉันอยากได้ / อยาก', join:true, ask:p => `Do you want ${yours(p)}?`, yes:'Yes, I do.', no:"No, I don't.",
+ items:list2('an apple|🍎,some water|💧,a cookie|🍪,a toy car|🚗,some cake|🍰,to play|🤸,to sleep|😴,to eat|🍽️,to go home|🏠,to see the lion|🦁')},
+{head:'I am', neg:'I am not', th:'ฉันเป็น / ฉันรู้สึก', join:true, ask:p => `Are you ${p}?`, yes:'Yes, I am.', no:"No, I'm not.",
+ items:list2('happy|😊,sad|😢,hungry|😋,thirsty|🥤,tired|😫,sleepy|😴,hot|🥵,cold|🥶,ready|🙋,a student|🧒')},
+{head:'I need', neg:"I don't need", th:'ฉันต้องการ (จำเป็น)', join:true, ask:p => `Do you need ${yours(p)}?`, yes:'Yes, I do.', no:"No, I don't.",
+ items:list2('help|🆘,a pencil|✏️,an eraser|🧽,some water|💧,a jacket|🧥,an umbrella|☂️,a tissue|🧻,more time|⏰')},
+{head:'This is', neg:'This is not', th:'นี่คือ', ask:p => `Is this ${yours(p)}?`, yes:'Yes, it is.', no:"No, it isn't.",
+ items:list2('my mother|👩,my father|👨,my friend|🧒,my house|🏠,my book|📕,a lion|🦁,a mango|🥭,a clock|🕒,a chair|🪑')},
+{head:'May I', th:'ขอ… ได้ไหม (สุภาพ)', end:'?', ask:p => `May I ${p}?`, yes:'Yes, you may.', no:'Sorry, not now.',
+ items:list2('go to the toilet|🚻,drink some water|💧,sit here|🪑,come in|🚪,have a cookie|🍪,borrow your pencil|✏️,play outside|🛝,ask a question|🙋')}
+];
+const sentenceOf = (P, phrase, head = P.head) => `${head} ${phrase}${P.end || '.'}`;
+
+/* ฝึกประโยค */
+function ican() {
+  main.innerHTML = `<div class="modes" id="icanModes" style="grid-template-columns:repeat(2,1fr)"><button data-m="steps">🪜 ฝึก 3 ขั้น</button><button data-m="build">🧱 แต่งประโยคเอง</button></div><p class="sub"><b>${PATTERNS[pat].head} …</b> = ${PATTERNS[pat].th}</p><div id="stage"></div>`;
+  [...$('icanModes').children].forEach(b => {
+    b.classList.toggle('on', b.dataset.m === icanMode);
+    b.onclick = () => { icanMode = b.dataset.m; render(); };
+  });
+  ({steps, build})[icanMode]($('stage'));
+}
+/* แต่งประโยคเอง */
+function build(stage) {
+  const P = PATTERNS[pat], max = P.join ? 3 : 1;
+  stage.innerHTML = `<p class="sub">แตะสิ่งที่อยากพูด${max > 1 ? ' (ได้ถึง 3 อย่าง)' : ''}</p>${P.neg ? `<div class="row"><button data-h="${P.head}" class="on">👍 ${P.head}</button><button data-h="${P.neg}">👎 ${P.neg}</button></div>` : ''}<div class="chips" id="opts"></div><div class="say" id="line">${P.head} …</div><div id="act"></div>`;
+  let head = P.head, picked = [];
+  const update = () => {
+    const tail = picked.length > 1 ? `${picked.slice(0, -1).join(', ')} ${head === P.head ? 'and' : 'or'} ${picked[picked.length - 1]}` : picked[0];
+    const full = tail ? sentenceOf(P, tail, head) : `${head} …`;
+    $('line').textContent = full;
+    $('act').innerHTML = '';
+    if (!tail) return;
+    $('act').innerHTML = `<div class="row"><button id="model">🔊 ฟังประโยคของหนู</button></div><div class="row mic"></div><div class="feedback"></div>`;
+    $('model').onclick = () => speak(full);
+    micButtons($('act'), full);
+  };
+  stage.querySelectorAll('[data-h]').forEach(b => b.onclick = () => {
+    head = b.dataset.h; stage.querySelectorAll('[data-h]').forEach(o => o.classList.toggle('on', o === b)); update();
+  });
+  P.items.forEach(({text, e}) => {
+    const c = document.createElement('button');
+    c.textContent = `${e} ${text}`; c.dataset.t = text;
+    c.onclick = () => {
+      if (picked.includes(text)) picked = picked.filter(x => x !== text);
+      else { if (max === 1) picked = []; else if (picked.length === max) return; picked.push(text); speak(text); }
+      [...$('opts').children].forEach(o => o.classList.toggle('on', picked.includes(o.dataset.t))); update();
+    };
+    $('opts').appendChild(c);
+  });
+}
+function steps(stage) {
+  const P = PATTERNS[pat], list = shuffle(P.items);
+  let i = 0, step = 0, stars = 0;
+  const draw = () => {
+    const x = list[i % list.length];
+    const sentence = sentenceOf(P, x.text), question = P.ask(x.text);
+    const s = [
+      {title:'ขั้นที่ 1: ฟังแล้วพูดตาม (ทำท่าด้วย!)', text:`<em>${P.head}</em> ${x.text}${P.end || '.'}`, say:sentence},
+      {title:'ขั้นที่ 2: ดูรูปแล้วพูดเอง', text:`<em>${P.head}</em> ______${P.end || '.'}`, say:sentence},
+      {title:'ขั้นที่ 3: ฟังคำถาม แล้วตอบ', text:question, say:question}
+    ][step];
+    stage.innerHTML = `<p class="sub">⭐ ${stars} ดาว · ${s.title}</p><div class="big">${x.e}</div><div class="say">${s.text}</div>
+      <div class="row"><button id="hear">🔊 ${step === 1 ? 'เฉลย' : 'ฟัง'}</button></div><div id="act"></div>
+      <div class="row"><button class="primary" id="next">ต่อไป ➡️</button></div>`;
+    $('hear').onclick = () => speak(s.say);
+    const act = $('act');
+    const speakBox = (host, target) => {
+      host.innerHTML = `<div class="row mic"></div><div class="feedback"></div>`;
+      let got = false;
+      micButtons(host, target, () => { if (!got) { got = true; stars++; } });
+    };
+    if (step < 2) speakBox(act, sentence);
+    else {
+      act.innerHTML = `<div class="row"><button data-a="${P.yes}">👍 ${P.yes}</button><button data-a="${P.no}">👎 ${P.no}</button></div><p class="sub" id="said"></p><div id="ans"></div>`;
+      act.querySelectorAll('[data-a]').forEach(b => b.onclick = () => {
+        speak(b.dataset.a);
+        $('said').textContent = `พูดตามเลย: ${b.dataset.a}`;
+        speakBox($('ans'), b.dataset.a);
+      });
+    }
+    $('next').onclick = () => {
+      step = (step + 1) % 3;
+      if (!step) i++;
+      draw();
+      const now = list[i % list.length].text;
+      if (step !== 1) speak(step ? P.ask(now) : sentenceOf(P, now));
+    };
+  };
+  draw();
+}
+
+/* บทสนทนา */
+function talk() {
+  main.innerHTML = `<div class="modes" id="talkModes"><button data-m="role">🎭 สวมบทบาท</button><button data-m="mine">🗣️ ตอบเรื่องของหนู</button><button data-m="quiz">👂 ฟังคำถาม</button></div><div id="stage"></div>`;
+  [...$('talkModes').children].forEach(b => {
+    b.classList.toggle('on', b.dataset.m === talkMode);
+    b.onclick = () => { talkMode = b.dataset.m; render(); };
+  });
+  ({role, mine, quiz})[talkMode]($('stage'));
+}
+/* สวมบทบาท: ไม่มีผิดถูก เลือกสิ่งที่อยากพูด แล้วพูดจริง */
+function role(stage) {
+  const lines = SCENES[scene].lines;
+  stage.innerHTML = `<p class="sub">${SCENES[scene].tip}</p><div class="chat"></div><div id="turn"></div>`;
+  const chat = stage.querySelector('.chat'), turn = stage.querySelector('#turn');
+  const bubble = (text, me) => {
+    const b = document.createElement('button');
+    b.className = 'bubble' + (me ? ' me' : '');
+    b.textContent = `${me ? '🧒' : '🤖'} ${text} 🔊`;
+    b.onclick = () => speak(text);
+    chat.appendChild(b);
+  };
+  let i = 0;
+  const step = play => {
+    if (i >= lines.length) {
+      turn.innerHTML = `<div class="stars">★★★</div><h2 class="center">จบบทสนทนาแล้ว เก่งมาก!</h2><p class="sub">รอบต่อไปลองเลือกคำตอบอื่น หรือสลับให้ผู้ใหญ่เป็นเด็ก แล้วหนูเป็นคนถาม</p><div class="row"><button class="primary">🔁 เล่นอีกครั้ง</button></div>`;
+      turn.querySelector('button').onclick = render;
+      return;
+    }
+    const [ask, ...replies] = lines[i];
+    bubble(ask);
+    if (play) speak(ask);
+    turn.innerHTML = `<div class="turn"><p class="sub">ถึงตาหนูพูด: เลือกสิ่งที่อยากตอบ</p><div class="chips"></div><div id="mine"></div></div>`;
+    replies.forEach(r => {
+      const c = document.createElement('button');
+      c.textContent = r;
+      c.onclick = () => {
+        [...c.parentNode.children].forEach(x => x.classList.toggle('on', x === c));
+        speak(r);
+        const box = turn.querySelector('#mine');
+        box.innerHTML = `<div class="say">${r}</div><div class="row mic"></div><div class="feedback"></div><div class="row"><button class="primary" id="go">ส่งคำตอบ ➡️</button></div>`;
+        micButtons(box, r);
+        box.querySelector('#go').onclick = () => { bubble(r, true); i++; step(true); };
+      };
+      turn.querySelector('.chips').appendChild(c);
+    });
+  };
+  step(false);
+}
+/* ตอบเรื่องของตัวเอง: เติมประโยคแล้วพูด */
+function mine(stage) {
+  const list = MINE[talkCat] || MINE[0];
+  let i = 0;
+  const draw = () => {
+    const [q, frame, opts] = list[i];
+    stage.innerHTML = `<p class="sub">ข้อ ${i + 1} / ${list.length} · ไม่มีผิด ตอบตามจริงของหนู</p><div class="say">${q}</div><div class="row"><button id="hear">🔊 ฟังคำถาม</button></div>
+      <div class="say" id="line">${frame.replace('_', '<em>______</em>')}</div><div class="chips"></div>
+      <div class="row"><input id="own" placeholder="หรือพิมพ์เอง" style="font:inherit;padding:8px;border:2px solid var(--line);border-radius:12px;max-width:220px"></div>
+      <div id="act"></div><div class="row"><button class="primary" id="next">คำถามต่อไป ➡️</button></div>`;
+    $('hear').onclick = () => speak(q);
+    const fill = word => {
+      const full = frame.replace('_', () => word || '______');
+      $('line').textContent = full;
+      if (!word) { $('act').innerHTML = ''; return; }
+      $('act').innerHTML = `<div class="row"><button id="model">🔊 ฟังประโยคของหนู</button></div><div class="row mic"></div><div class="feedback"></div>`;
+      $('model').onclick = () => speak(full);
+      micButtons($('act'), full);
+    };
+    opts.split(',').forEach(o => {
+      const c = document.createElement('button');
+      c.textContent = o;
+      c.onclick = () => { fill(o); speak($('line').textContent); };
+      stage.querySelector('.chips').appendChild(c);
+    });
+    $('own').oninput = e => fill(e.target.value.trim());
+    $('next').onclick = () => { i = (i + 1) % list.length; draw(); speak(list[i][0]); };
+  };
+  draw();
+}
+function quiz(stage) {
+  const qs = shuffle(TALK[talkCat].qs);
+  let i = 0;
+  const draw = () => {
+    const [q, right, ...wrong] = qs[i];
+    stage.innerHTML = `<p class="sub">ข้อ ${i + 1} / ${qs.length} · ฟังคำถาม แล้วเลือกคำตอบ</p><div class="say">${q}</div>
+      <div class="row"><button id="hear">🔊 ฟังคำถาม</button></div><div class="choices list"></div><div class="feedback" id="fb"></div><div id="after"></div>`;
+    $('hear').onclick = () => speak(q);
+    let done = false;
+    shuffle([right, ...wrong]).forEach(o => {
+      const b = document.createElement('button');
+      b.textContent = o;
+      b.onclick = () => {
+        speak(o);
+        if (done) return;
+        if (o !== right) { b.classList.add('wrong'); $('fb').className = 'feedback bad'; $('fb').textContent = 'ลองอีกครั้งนะ 😊'; return; }
+        done = true; b.classList.add('right'); $('fb').textContent = '';
+        $('after').innerHTML = `<p class="sub">ตอนนี้พูดตาม แล้วลองตอบเป็นเรื่องของหนูเอง</p><div class="row mic"></div><div class="feedback"></div><div class="row"><button class="primary" id="next">ข้อต่อไป ➡️</button></div>`;
+        micButtons($('after'), right);
+        $('next').onclick = () => { i = (i + 1) % qs.length; draw(); speak(qs[i][0]); };
+      };
+      stage.querySelector('.choices').appendChild(b);
+    });
+  };
+  draw();
+}
+
+/* ใบงาน */
+function sheet() {
+  const list = words().slice(0, 12);
+  main.innerHTML = `<div class="sheetHead"><b>ใบงานคำศัพท์ ${DATA[cat].name}</b>ชื่อ .................................... ชั้น ........ เลขที่ ........ วันที่ ................</div>
+    <p class="sub noprint">เติมตัวอักษรที่หายไป เขียนคำในประโยค แล้วอ่านออกเสียงให้ผู้ใหญ่ฟัง</p><div class="row noprint"><button class="primary" onclick="window.print()">🖨️ พิมพ์ใบงาน</button></div>
+    <div class="ws">${list.map(x => {
+      const hint = [...x.w].map((c, i) => c === ' ' ? '&nbsp;&nbsp;' : i % 2 ? '_' : c).join(' ');
+      const blank = x.s.replace(new RegExp(`\\b${x.w}(e?s)?\\b`, 'i'), '__________');
+      return `<div><span class="pic">${x.e}</span><p>${hint}<br>${blank}</p></div>`;
+    }).join('')}</div>`;
+}
+
+/* วิธีสอน */
+function tips() {
+  main.innerHTML = `<h2>ฝึกวันละ 10–15 นาที หมวดละ 5–8 คำ</h2><ol class="tips">
+    <li><b>จบทุกครั้งด้วยบทสนทนา (5 นาที)</b> 💬 สวมบทบาท 1 สถานการณ์ แล้วรอบสองให้เด็กเป็นคนถาม ใช้คำที่เพิ่งเรียนมาคุยจริง</li>
+    <li><b>ทบทวนก่อน (2 นาที)</b> เกม → 🔁 ทบทวน ระบบจะดึงคำที่ถึงเวลากลับมาเอง (ฝึกดึงความจำ + เว้นระยะ)</li>
+    <li><b>ฟังและพูดตาม (4 นาที)</b> ให้เด็กฟังก่อนพูด และทำท่าประกอบทุกคำ (TPR)</li>
+    <li><b>เล่นเกม (4 นาที)</b> เริ่มจากฟังเลือกรูป → ดูรูปเลือกคำ → สะกดคำ</li>
+    <li><b>พูดเป็นประโยค (3 นาที)</b> ฝึกวันละ 1 แบบ (I can, I like, I have …) ฟังตาม → พูดเอง → ตอบคำถาม</li>
+    <li><b>ใช้จริง</b> ผู้ใหญ่ถาม “Can you jump?” เด็กตอบ “Yes, I can.” แล้วกระโดดให้ดู หรือเล่น Simon says</li>
+    <li><b>ชมที่ความพยายาม</b> พูดไม่ชัดไม่เป็นไร ให้ฟังต้นแบบแล้วลองใหม่ ไม่ต้องจับผิดทุกเสียง</li>
+  </ol>
+  <p class="sub">เสียงอ่าน: เปิดด้วย Microsoft Edge และต่ออินเทอร์เน็ต จะมีเสียง Natural ให้เลือกด้านบน · ปุ่มไมค์ใช้ได้ใน Edge/Chrome ซึ่งอาจส่งเสียงพูดไปประมวลผลที่ผู้ให้บริการเบราว์เซอร์ และเป็นการตรวจคำแบบคร่าว ๆ ไม่ได้ให้คะแนนสำเนียง</p>`;
+}
+
+const TITLES = {home:'🌈 สนุกภาษาอังกฤษ', talk:'💬 คุยกัน', ican:'💪 ฝึกประโยค', learn:'👂 คำศัพท์', game:'🎮 เกม', sheet:'📝 ใบงาน', tips:'👩‍🏫 วิธีสอน'};
+function go(to) { tab = to; render(); window.scrollTo(0, 0); }
+$('home').onclick = () => { if (window.speechSynthesis) speechSynthesis.cancel(); go('home'); };
+function home() {
+  const tiles = [['talk','💬','คุยกัน','บทสนทนา','#6a4fe0'],['ican','💪','ฝึกประโยค','I can, I like, I have …','#c95a00'],['learn','👂','คำศัพท์','ฟังและพูดตาม','#007c77'],['game','🎮','เกม','เล่นกับคำศัพท์','#c42f74']];
+  main.innerHTML = `<p class="hello">สวัสดี! วันนี้อยากทำอะไร? 😊</p>
+    <div class="menu">${tiles.map(([t, icon, name, sub, color]) => `<button data-go="${t}" style="background:${color}"><span>${icon}</span><b>${name}</b><small>${sub}</small></button>`).join('')}</div>
+    <div class="grown"><p class="sub">สำหรับผู้ใหญ่</p><div class="row"><button data-go="sheet">📝 ใบงาน</button><button data-go="tips">👩‍🏫 วิธีสอน</button></div><select id="voice" aria-label="เลือกเสียง"></select></div>`;
+  main.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  fillVoices();
+  $('voice').onchange = e => { voice = voices[e.target.value]; speak('Hello! I can speak English.'); };
+}
+render();
+</script>
+</body>
+</html>
